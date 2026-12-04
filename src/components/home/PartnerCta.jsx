@@ -1,0 +1,41 @@
+import Icon from '../ui/Icon.jsx'
+
+const PERKS = ['Live order dashboard', 'Online payments, no cash hassle', 'Manage your own menu']
+
+export default function PartnerCta() {
+  return (
+    <section id="partner" className="scroll-mt-20 pb-20 lg:pb-28">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="relative overflow-hidden rounded-[2rem] border border-brand-500/20 bg-linear-to-br from-ink-800 via-ink-800 to-brand-600/30 p-8 sm:p-12 lg:p-16">
+          <div
+            aria-hidden="true"
+            className="absolute -right-24 -bottom-24 size-80 rounded-full bg-brand-500/25 blur-[100px]"
+          />
+          <div className="relative grid items-center gap-10 lg:grid-cols-2">
+            <div>
+              <p className="text-sm font-semibold tracking-widest text-brand-400 uppercase">For cafe owners</p>
+              <h2 className="mt-3 text-3xl font-bold tracking-tight sm:text-4xl">
+                Run a campus cafe? Serve more students with NCBite.
+              </h2>
+              <p className="mt-4 max-w-lg text-slate-300">
+                Get your own dashboard to receive paid orders, update order status and manage your
+                menu — onboarding is handled by the NCBite admin team.
+              </p>
+            </div>
+            <ul className="space-y-4">
+              {PERKS.map((perk) => (
+                <li
+                  key={perk}
+                  className="flex items-center gap-3 rounded-2xl border border-white/10 bg-ink-950/40 px-5 py-4 backdrop-blur"
+                >
+                  <Icon name="check" className="size-5 shrink-0 text-brand-400" />
+                  <span className="font-medium text-white">{perk}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+  )
+}

@@ -1,10 +1,18 @@
 rules_version = '2';
 
 // NCBite Firestore security rules.
-// Roles live in users/{uid}.role and can only be changed by an admin.
-// The first admin is created manually in the Firebase Console (see README).
+//
+// Roles live in users/{uid}.role ('student' | 'owner' | 'admin').
+// - Public signup can only create a 'student' profile for itself.
+// - Nobody can change their own role or cafeId; only an admin can.
+// - The first admin is set manually in the Firebase Console (the Console bypasses rules).
+// - Orders and counters are written only by the server (Admin SDK in /api functions),
+//   which bypasses these rules; clients can never create orders or tokens.
+// Anything not matched below is denied.
 service cloud.firestore {
   match /databases/{database}/documents {
+
+    // ---------- Helpers ----------
 
     function signedIn() {
       return request.auth != null;
@@ -18,19 +26,75 @@ service cloud.firestore {
       return /databases/$(database)/documents/users/$(request.auth.uid);
     }
 
+    function hasProfile() {
+      return signedIn() && exists(myProfilePath());
+    }
+
+    function myProfile() {
+      return get(myProfilePath()).data;
+    }
+
     function isAdmin() {
-      return signedIn()
-        && exists(myProfilePath())
-        && get(myProfilePath()).data.role == 'admin';
+      return hasProfile() && myProfile().role == 'admin';
+    }
+
+    function isOwner() {
+      return hasProfile() && myProfile().role == 'owner';
+    }
+
+    // Cafe owner assigned (by an admin) to this cafe
+    function ownsCafe(cafeId) {
+      return isOwner() && myProfile().get('cafeId', null) == cafeId;
+    }
+
+    function cafeIsActive(cafeId) {
+      return get(/databases/$(database)/documents/cafes/$(cafeId)).data.isActive == true;
+    }
+
+    // Only these fields changed in an update
+    function changedOnly(fields) {
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly(fields);
     }
 
     function validName(name) {
       return name is string && name.size() > 0 && name.size() <= 60;
     }
 
+    // Admin editing a user profile (role / cafe assignment)
+    function validAdminUserUpdate(userId) {
+      return request.resource.data.keys().hasOnly(['name', 'email', 'role', 'createdAt', 'cafeId', 'updatedAt'])
+        && request.resource.data.role in ['student', 'owner', 'admin']
+        && request.resource.data.get('email', null) == resource.data.get('email', null)
+        && validName(request.resource.data.name)
+        // an owner must point at a cafe that exists
+        && (request.resource.data.role != 'owner'
+            || (request.resource.data.get('cafeId', null) is string
+                && exists(/databases/$(database)/documents/cafes/$(request.resource.data.cafeId))))
+        // an admin can't demote themselves (prevents locking every admin out)
+        && !(isSelf(userId) && request.resource.data.role != 'admin');
+    }
+
+    function validMenuItem() {
+      return request.resource.data.keys().hasOnly(['name', 'description', 'price', 'category', 'isVeg', 'isAvailable', 'image', 'createdAt', 'updatedAt'])
+        && validName(request.resource.data.name)
+        && request.resource.data.price is number
+        && request.resource.data.price > 0
+        && request.resource.data.price <= 10000
+        && request.resource.data.isAvailable is bool;
+    }
+
+    // Owner order flow: pending → preparing → ready → completed
+    function validStatusChange(from, to) {
+      return (from == 'pending' && to == 'preparing')
+        || (from == 'preparing' && to == 'ready')
+        || (from == 'ready' && to == 'completed');
+    }
+
     // ---------- Users ----------
     match /users/{userId} {
-      allow read: if isSelf(userId) || isAdmin();
+      // Own profile, or admin. Only admins can list users.
+      allow get: if isSelf(userId) || isAdmin();
+      allow list: if isAdmin();
 
       // Public signup: only your own doc, only as a student, no extra fields.
       allow create: if isSelf(userId)
@@ -40,26 +104,58 @@ service cloud.firestore {
         && validName(request.resource.data.name)
         && request.resource.data.createdAt == request.time;
 
-      // Users may only edit their name. Admins may change role / cafe assignment.
-      allow update: if (
-          isSelf(userId)
-          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name'])
-          && validName(request.resource.data.name)
-        ) || (
-          isAdmin()
-          && request.resource.data.role in ['student', 'owner', 'admin']
-        );
+      // Users may only edit their own name. Admins manage role / cafe assignment.
+      allow update: if (isSelf(userId) && changedOnly(['name']) && validName(request.resource.data.name))
+        || (isAdmin() && validAdminUserUpdate(userId));
 
-      allow delete: if isAdmin();
+      allow delete: if isAdmin() && !isSelf(userId);
     }
 
-    // ---------- Cafes (managed by admin, public to read) ----------
+    // ---------- Cafes ----------
     match /cafes/{cafeId} {
-      allow read: if true;
-      allow create, update, delete: if isAdmin();
+      // Active cafes are public (homepage). Inactive ones: only admin or their owner.
+      // Client list queries must filter where('isActive', '==', true) unless admin.
+      allow get, list: if resource.data.isActive == true || isAdmin() || ownsCafe(cafeId);
+
+      allow create, delete: if isAdmin();
+
+      // Admin edits anything; the owner edits their cafe's details only
+      // (never isActive, owner assignment, rating or createdAt).
+      allow update: if isAdmin()
+        || (ownsCafe(cafeId)
+            && changedOnly(['name', 'description', 'specialties', 'category', 'location', 'prepTime', 'priceForOne', 'image', 'isOpen', 'updatedAt'])
+            && request.resource.data.get('isOpen', false) is bool);
+
+      // ---------- Menu items: cafes/{cafeId}/menuItems/{itemId} ----------
+      match /menuItems/{itemId} {
+        allow get, list: if cafeIsActive(cafeId) || isAdmin() || ownsCafe(cafeId);
+        allow create, update: if (isAdmin() || ownsCafe(cafeId)) && validMenuItem();
+        allow delete: if isAdmin() || ownsCafe(cafeId);
+      }
     }
 
-    // Everything else is denied by default.
-    // Menu items and orders get their own rules in later phases.
+    // ---------- Orders ----------
+    match /orders/{orderId} {
+      // Student sees own orders; owner sees their cafe's orders; admin sees all.
+      // Client queries must filter by studentId == uid (student) or cafeId (owner).
+      allow get, list: if signedIn()
+        && (resource.data.studentId == request.auth.uid
+            || ownsCafe(resource.data.cafeId)
+            || isAdmin());
+
+      // Created only by the server after verified Razorpay payment.
+      allow create: if false;
+
+      // Owner may only move the status forward, with a server timestamp.
+      allow update: if isAdmin()
+        || (ownsCafe(resource.data.cafeId)
+            && changedOnly(['status', 'updatedAt'])
+            && validStatusChange(resource.data.status, request.resource.data.status)
+            && request.resource.data.updatedAt == request.time);
+
+      allow delete: if false;
+    }
+
+    // counters/* (order token numbers) and every other path: no client access.
   }
 }

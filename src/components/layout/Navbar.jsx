@@ -46,7 +46,7 @@ export default function Navbar() {
       return (
         <>
           <Button to={dashboardPath(role)} size={mobile ? 'md' : 'sm'} variant={mobile ? 'outline' : 'ghost'}>
-            <span className="grid size-6 place-items-center rounded-full bg-brand-500 text-xs font-bold text-white">
+            <span className="grid size-6 place-items-center rounded-full bg-brand-400 text-xs font-bold text-ink-950">
               {initial}
             </span>
             Dashboard
@@ -86,7 +86,7 @@ export default function Navbar() {
             <li key={link.href}>
               <a
                 href={link.href}
-                className="rounded-full px-4 py-2 text-sm font-medium text-slate-300 transition-colors hover:bg-white/5 hover:text-white"
+                className="rounded-full px-4 py-2 text-sm font-medium text-slate-300 transition-colors duration-300 ease-smooth hover:bg-white/5 hover:text-brand-300"
               >
                 {link.label}
               </a>
@@ -99,7 +99,7 @@ export default function Navbar() {
         <button
           type="button"
           onClick={() => setOpen((v) => !v)}
-          className="grid size-10 place-items-center rounded-full text-white hover:bg-white/10 md:hidden"
+          className="grid size-10 place-items-center rounded-full text-white transition-colors duration-300 hover:bg-white/10 active:bg-white/15 md:hidden"
           aria-label={open ? 'Close menu' : 'Open menu'}
           aria-expanded={open}
         >
@@ -115,7 +115,7 @@ export default function Navbar() {
                 <a
                   href={link.href}
                   onClick={closeMenu}
-                  className="block rounded-xl px-3 py-3 text-base font-medium text-slate-200 hover:bg-white/5"
+                  className="block rounded-xl px-3 py-3 text-base font-medium text-slate-200 transition-colors duration-300 active:bg-white/10 hover:bg-white/5 hover:text-brand-300"
                 >
                   {link.label}
                 </a>

@@ -3,13 +3,13 @@ import SmartImage from '../ui/SmartImage.jsx'
 
 export default function CafeCard({ cafe }) {
   return (
-    <article className="group flex flex-col overflow-hidden rounded-3xl border border-white/10 bg-ink-800/60 transition-all duration-300 hover:-translate-y-1 hover:border-brand-500/40 hover:shadow-2xl hover:shadow-brand-500/10">
+    <article className="card-lift group flex flex-col overflow-hidden rounded-2xl border border-white/10 bg-ink-800/70">
       <div className="relative h-48 overflow-hidden">
         <SmartImage
           src={cafe.image}
           alt={cafe.name}
           fallback={cafe.emoji}
-          className="h-full w-full transition-transform duration-500 group-hover:scale-105"
+          className="card-media h-full w-full"
         />
         <div className="absolute inset-0 bg-linear-to-t from-ink-900/90 via-ink-900/10 to-transparent" />
 
@@ -27,7 +27,7 @@ export default function CafeCard({ cafe }) {
           {cafe.rating.toFixed(1)}
         </span>
 
-        <span className="absolute bottom-4 left-4 rounded-full bg-brand-500 px-3 py-1 text-xs font-semibold text-white">
+        <span className="absolute bottom-4 left-4 rounded-full bg-brand-400 px-3 py-1 text-xs font-semibold text-ink-950">
           {cafe.category}
         </span>
       </div>
@@ -52,7 +52,7 @@ export default function CafeCard({ cafe }) {
             <span className="font-semibold text-white">₹{cafe.priceForOne}</span> for one
           </p>
           <span
-            className="inline-flex items-center gap-1 text-sm font-semibold text-brand-400 transition-transform group-hover:translate-x-0.5"
+            className="inline-flex items-center gap-1 text-sm font-semibold text-brand-400 transition-transform duration-300 ease-smooth motion-safe:group-hover:translate-x-1"
             title="Full menus arrive in an upcoming update"
           >
             View menu

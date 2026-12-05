@@ -44,7 +44,10 @@ Requires Node.js 18+.
    - Local: copy `.env.example` to `.env.local` and fill in the `VITE_FIREBASE_*` values, then restart `npm run dev`.
    - Vercel: Project → Settings → Environment Variables → add the same `VITE_FIREBASE_*` keys → **Redeploy**.
 
-If the variables are missing, the homepage still works and the login pages show a "not configured" notice.
+All six `VITE_FIREBASE_*` variables are required. If any are missing, the homepage still works,
+the login pages list exactly which variables are missing, and the browser console logs the same.
+(`measurementId` is only needed for Google Analytics, which NCBite doesn't use.)
+Vite bakes these values in at build time, so **redeploy after changing them on Vercel**.
 
 ### Roles
 

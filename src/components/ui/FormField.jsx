@@ -9,10 +9,10 @@ export default function FormField({ label, id, error, hint, ...inputProps }) {
         name={id}
         aria-invalid={Boolean(error)}
         aria-describedby={error ? `${id}-error` : undefined}
-        className={`w-full rounded-xl border bg-ink-900 px-4 py-3 text-white placeholder:text-slate-500 transition outline-none focus:ring-2 disabled:opacity-60 ${
+        className={`w-full rounded-xl border bg-ink-900 px-4 py-3 text-white placeholder:text-slate-500 transition duration-300 ease-smooth outline-none focus:ring-2 disabled:opacity-60 ${
           error
             ? 'border-red-500/60 focus:border-red-500 focus:ring-red-500/20'
-            : 'border-white/10 focus:border-brand-500 focus:ring-brand-500/25'
+            : 'border-white/10 focus:border-brand-400 focus:ring-brand-400/25'
         }`}
         {...inputProps}
       />

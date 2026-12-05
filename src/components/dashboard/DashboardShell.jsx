@@ -22,7 +22,7 @@ export default function DashboardShell({ subtitle, cards = [], children }) {
     <section className="mx-auto max-w-7xl px-4 pt-28 pb-20 sm:px-6 lg:px-8 lg:pt-36">
       <div className="flex flex-col gap-6 border-b border-white/10 pb-8 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <span className="inline-flex items-center gap-2 rounded-full border border-brand-500/30 bg-brand-500/10 px-3 py-1 text-xs font-semibold text-brand-300">
+          <span className="inline-flex items-center gap-2 rounded-full border border-brand-400/25 bg-brand-400/10 px-3 py-1 text-xs font-semibold text-brand-300">
             <Icon name="shield" className="size-3.5" />
             {ROLE_LABELS[role] ?? 'Member'}
           </span>
@@ -42,7 +42,7 @@ export default function DashboardShell({ subtitle, cards = [], children }) {
           {cards.map((card) => {
             const body = (
               <>
-                <span className="grid size-12 place-items-center rounded-2xl bg-brand-500/15 text-brand-400">
+                <span className="grid size-12 place-items-center rounded-2xl bg-brand-400/10 text-brand-400">
                   <Icon name={card.icon} className="size-6" />
                 </span>
                 <h2 className="mt-5 flex items-center gap-2 text-lg font-bold">
@@ -56,9 +56,9 @@ export default function DashboardShell({ subtitle, cards = [], children }) {
                 <p className="mt-2 text-sm leading-relaxed text-slate-400">{card.text}</p>
               </>
             )
-            const base = 'rounded-3xl border border-white/10 bg-ink-800/60 p-6 transition-colors'
+            const base = 'rounded-2xl border border-white/10 bg-ink-800/70 p-6'
             return card.href && !card.soon ? (
-              <a key={card.title} href={card.href} className={`${base} hover:border-brand-500/40`}>
+              <a key={card.title} href={card.href} className={`${base} card-lift`}>
                 {body}
               </a>
             ) : (

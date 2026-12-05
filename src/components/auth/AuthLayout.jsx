@@ -3,6 +3,7 @@ import Icon from '../ui/Icon.jsx'
 import Alert from '../ui/Alert.jsx'
 import { heroImages } from '../../data/demoData.js'
 import { useAuth } from '../../context/AuthContext.jsx'
+import { missingFirebaseEnv } from '../../firebase/config.js'
 
 const PERKS = ['Every campus cafe in one place', 'Secure online payments', 'Skip the queue with your token']
 
@@ -11,9 +12,9 @@ export default function AuthLayout({ title, subtitle, children, footer }) {
 
   return (
     <section className="relative overflow-hidden px-4 pt-24 pb-16 sm:px-6 lg:pt-32 lg:pb-24">
-      <div aria-hidden="true" className="pointer-events-none absolute -top-40 right-[-10%] size-[520px] rounded-full bg-brand-500/15 blur-[140px]" />
+      <div aria-hidden="true" className="pointer-events-none absolute -top-40 right-[-10%] size-[520px] rounded-full bg-brand-500/10 blur-[140px]" />
 
-      <div className="relative mx-auto grid max-w-5xl overflow-hidden rounded-[2rem] border border-white/10 bg-ink-900/80 shadow-2xl shadow-black/40 backdrop-blur lg:grid-cols-2">
+      <div className="relative mx-auto grid max-w-5xl overflow-hidden rounded-3xl border border-white/10 bg-ink-900/80 shadow-2xl shadow-black/40 backdrop-blur lg:grid-cols-2">
         {/* Brand panel */}
         <div className="relative hidden min-h-[560px] lg:block">
           <SmartImage src={heroImages.main} alt="Campus cafe food" fallback="🍱" className="absolute inset-0 h-full w-full" />
@@ -40,9 +41,17 @@ export default function AuthLayout({ title, subtitle, children, footer }) {
 
           {!isConfigured && (
             <div className="mt-6">
-              <Alert tone="info">
-                Login isn't available yet — Firebase is not configured. Add the{' '}
-                <code className="font-mono text-xs">VITE_FIREBASE_*</code> environment variables.
+              <Alert tone="error">
+                <p className="font-semibold">Login is unavailable — Firebase is not configured.</p>
+                <p className="mt-1">Missing environment variables:</p>
+                <ul className="mt-1 list-inside list-disc font-mono text-xs">
+                  {missingFirebaseEnv.map((name) => (
+                    <li key={name}>{name}</li>
+                  ))}
+                </ul>
+                <p className="mt-2 text-xs opacity-80">
+                  Add them in Vercel → Settings → Environment Variables (or .env.local), then redeploy.
+                </p>
               </Alert>
             </div>
           )}

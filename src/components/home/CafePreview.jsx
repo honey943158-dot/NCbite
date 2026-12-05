@@ -27,10 +27,10 @@ export default function CafePreview() {
               type="button"
               onClick={() => setActive(cat)}
               aria-pressed={active === cat}
-              className={`shrink-0 rounded-full border px-4 py-2 text-sm font-medium transition-colors ${
+              className={`shrink-0 rounded-full border px-4 py-2 text-sm font-medium transition-colors duration-300 ease-smooth ${
                 active === cat
-                  ? 'border-brand-500 bg-brand-500 text-white'
-                  : 'border-white/10 bg-white/5 text-slate-300 hover:border-white/25 hover:text-white'
+                  ? 'border-brand-400 bg-brand-400 text-ink-950'
+                  : 'border-white/10 bg-white/[0.03] text-slate-300 hover:border-brand-400/40 hover:text-white'
               }`}
             >
               {cat}

@@ -6,10 +6,10 @@ export default function PartnerCta() {
   return (
     <section id="partner" className="scroll-mt-20 pb-20 lg:pb-28">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="relative overflow-hidden rounded-[2rem] border border-brand-500/20 bg-linear-to-br from-ink-800 via-ink-800 to-brand-600/30 p-8 sm:p-12 lg:p-16">
+        <div className="relative overflow-hidden rounded-3xl border border-brand-400/20 bg-linear-to-br from-ink-800 via-ink-800 to-brand-700/25 p-8 sm:p-12 lg:p-16">
           <div
             aria-hidden="true"
-            className="absolute -right-24 -bottom-24 size-80 rounded-full bg-brand-500/25 blur-[100px]"
+            className="absolute -right-24 -bottom-24 size-80 rounded-full bg-brand-500/15 blur-[100px]"
           />
           <div className="relative grid items-center gap-10 lg:grid-cols-2">
             <div>

@@ -39,16 +39,16 @@ export default function HowItWorks() {
           {/* connector line (desktop) */}
           <div
             aria-hidden="true"
-            className="absolute top-8 right-[12%] left-[12%] hidden border-t border-dashed border-brand-500/30 lg:block"
+            className="absolute top-8 right-[12%] left-[12%] hidden border-t border-dashed border-brand-400/25 lg:block"
           />
           {STEPS.map((step, i) => (
             <li
               key={step.title}
-              className="relative rounded-3xl border border-white/10 bg-ink-800/60 p-6 text-center"
+              className="relative rounded-2xl border border-white/10 bg-ink-800/60 p-6 text-center"
             >
-              <span className="relative mx-auto grid size-16 place-items-center rounded-2xl bg-brand-500 text-white shadow-lg shadow-brand-500/30">
+              <span className="relative mx-auto grid size-16 place-items-center rounded-2xl bg-brand-400 text-ink-950 shadow-md shadow-brand-500/25">
                 <Icon name={step.icon} className="size-7" />
-                <span className="absolute -top-2 -right-2 grid size-6 place-items-center rounded-full bg-ink-950 text-xs font-bold text-brand-300 ring-2 ring-brand-500">
+                <span className="absolute -top-2 -right-2 grid size-6 place-items-center rounded-full bg-ink-950 text-xs font-bold text-brand-300 ring-2 ring-brand-400">
                   {i + 1}
                 </span>
               </span>

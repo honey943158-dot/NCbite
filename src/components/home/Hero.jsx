@@ -14,15 +14,15 @@ export default function Hero() {
     <section className="relative overflow-hidden pt-28 pb-20 sm:pt-32 lg:pt-40 lg:pb-28">
       {/* Background glow */}
       <div aria-hidden="true" className="pointer-events-none absolute inset-0">
-        <div className="absolute -top-40 right-[-10%] size-[560px] rounded-full bg-brand-500/20 blur-[140px]" />
-        <div className="absolute bottom-[-20%] left-[-10%] size-[420px] rounded-full bg-indigo-600/15 blur-[120px]" />
+        <div className="absolute -top-40 right-[-10%] size-[560px] rounded-full bg-brand-500/12 blur-[140px]" />
+        <div className="absolute bottom-[-20%] left-[-10%] size-[420px] rounded-full bg-brand-700/10 blur-[120px]" />
         <div className="absolute inset-0 bg-[radial-gradient(rgba(255,255,255,0.06)_1px,transparent_1px)] [background-size:28px_28px] [mask-image:linear-gradient(to_bottom,black,transparent_80%)]" />
       </div>
 
       <div className="relative mx-auto grid max-w-7xl items-center gap-14 px-4 sm:px-6 lg:grid-cols-2 lg:gap-10 lg:px-8">
         {/* Copy */}
         <div className="text-center lg:text-left">
-          <span className="inline-flex items-center gap-2 rounded-full border border-brand-500/30 bg-brand-500/10 px-4 py-1.5 text-xs font-semibold text-brand-300 sm:text-sm">
+          <span className="inline-flex items-center gap-2 rounded-full border border-brand-400/25 bg-brand-400/10 px-4 py-1.5 text-xs font-semibold text-brand-300 sm:text-sm">
             <span className="size-2 animate-pulse rounded-full bg-brand-400" />
             Now serving {cafes.length} cafes across campus
           </span>
@@ -32,7 +32,7 @@ export default function Hero() {
             <br />
             Your Cafes.
             <br />
-            <span className="bg-linear-to-r from-brand-400 to-brand-600 bg-clip-text text-transparent">
+            <span className="bg-linear-to-r from-brand-300 to-brand-500 bg-clip-text text-transparent">
               One Bite.
             </span>
           </h1>

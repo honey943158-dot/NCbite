@@ -46,7 +46,7 @@ export default function Login() {
       footer={
         <>
           New to NCBite?{' '}
-          <Link to="/signup" className="font-semibold text-brand-400 hover:text-brand-300">
+          <Link to="/signup" className="font-semibold text-brand-400 transition-colors duration-300 hover:text-brand-300">
             Create a student account
           </Link>
         </>

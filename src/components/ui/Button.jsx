@@ -2,10 +2,10 @@ import { Link } from 'react-router-dom'
 
 const VARIANTS = {
   primary:
-    'bg-brand-500 text-white shadow-lg shadow-brand-500/25 hover:bg-brand-400 focus-visible:outline-brand-400',
+    'bg-brand-400 text-ink-950 shadow-md shadow-brand-500/20 hover:bg-brand-300 hover:shadow-lg hover:shadow-brand-400/25 focus-visible:outline-brand-300',
   outline:
-    'border border-white/15 bg-white/5 text-white hover:border-brand-400/60 hover:bg-white/10 focus-visible:outline-white',
-  ghost: 'text-slate-300 hover:bg-white/5 hover:text-white focus-visible:outline-white',
+    'border border-white/15 bg-white/[0.03] text-white hover:border-brand-400/50 hover:bg-brand-400/5 hover:text-brand-100 focus-visible:outline-brand-300',
+  ghost: 'text-slate-300 hover:bg-white/5 hover:text-white focus-visible:outline-brand-300',
 }
 
 const SIZES = {
@@ -30,9 +30,11 @@ export default function Button({
   ...props
 }) {
   const classes = [
-    'inline-flex items-center justify-center gap-2 rounded-full font-semibold transition-all duration-200',
+    'inline-flex items-center justify-center gap-2 rounded-full font-semibold select-none',
+    'transition-all duration-300 ease-smooth',
+    'motion-safe:hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.98]',
     'focus-visible:outline-2 focus-visible:outline-offset-2',
-    'disabled:cursor-not-allowed disabled:opacity-50',
+    'disabled:pointer-events-none disabled:opacity-50',
     VARIANTS[variant],
     SIZES[size],
     className,

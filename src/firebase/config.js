@@ -1,28 +1,44 @@
-import { initializeApp } from 'firebase/app'
+import { getApp, getApps, initializeApp } from 'firebase/app'
 import { getAuth } from 'firebase/auth'
 import { getFirestore } from 'firebase/firestore'
 
-// Firebase web config comes from environment variables (see .env.example).
-// These values identify the project; access is protected by Auth + Firestore rules.
-const firebaseConfig = {
-  apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
-  authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN,
-  projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID,
-  storageBucket: import.meta.env.VITE_FIREBASE_STORAGE_BUCKET,
-  messagingSenderId: import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID,
-  appId: import.meta.env.VITE_FIREBASE_APP_ID,
+// Firebase web config is read from environment variables (see .env.example).
+// Never hardcode real values here — set them in .env.local / Vercel.
+const ENV = {
+  VITE_FIREBASE_API_KEY: import.meta.env.VITE_FIREBASE_API_KEY,
+  VITE_FIREBASE_AUTH_DOMAIN: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN,
+  VITE_FIREBASE_PROJECT_ID: import.meta.env.VITE_FIREBASE_PROJECT_ID,
+  VITE_FIREBASE_STORAGE_BUCKET: import.meta.env.VITE_FIREBASE_STORAGE_BUCKET,
+  VITE_FIREBASE_MESSAGING_SENDER_ID: import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID,
+  VITE_FIREBASE_APP_ID: import.meta.env.VITE_FIREBASE_APP_ID,
 }
 
-export const isFirebaseConfigured = Boolean(
-  firebaseConfig.apiKey && firebaseConfig.projectId && firebaseConfig.appId,
-)
+/** Names of required variables that are missing or empty. */
+export const missingFirebaseEnv = Object.entries(ENV)
+  .filter(([, value]) => !value || !String(value).trim())
+  .map(([key]) => key)
+
+export const isFirebaseConfigured = missingFirebaseEnv.length === 0
 
 if (!isFirebaseConfigured) {
-  console.warn('[NCBite] Firebase env variables are missing — login is disabled. See .env.example.')
+  console.error(
+    `[NCBite] Firebase is not configured. Missing environment variables: ${missingFirebaseEnv.join(', ')}. ` +
+      'Add them to .env.local (local) or Vercel → Settings → Environment Variables, then rebuild.',
+  )
 }
 
-// Only initialise when configured, so the public homepage never crashes.
-const app = isFirebaseConfigured ? initializeApp(firebaseConfig) : null
+const firebaseConfig = {
+  apiKey: ENV.VITE_FIREBASE_API_KEY,
+  authDomain: ENV.VITE_FIREBASE_AUTH_DOMAIN,
+  projectId: ENV.VITE_FIREBASE_PROJECT_ID,
+  storageBucket: ENV.VITE_FIREBASE_STORAGE_BUCKET,
+  messagingSenderId: ENV.VITE_FIREBASE_MESSAGING_SENDER_ID,
+  appId: ENV.VITE_FIREBASE_APP_ID,
+}
+
+// Initialise once (getApps guards against duplicate init during hot reload).
+// Skipped entirely when unconfigured so the public homepage never crashes.
+const app = isFirebaseConfigured ? (getApps().length ? getApp() : initializeApp(firebaseConfig)) : null
 
 export const auth = app ? getAuth(app) : null
 export const db = app ? getFirestore(app) : null

@@ -56,7 +56,7 @@ export default function Footer() {
                         </span>
                       </span>
                     ) : (
-                      <a href={link.href} className="text-slate-400 transition-colors hover:text-brand-400">
+                      <a href={link.href} className="text-slate-400 transition-colors duration-300 ease-smooth hover:text-brand-300">
                         {link.label}
                       </a>
                     )}

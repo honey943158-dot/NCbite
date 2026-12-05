@@ -3,6 +3,11 @@ import Icon from '../ui/Icon.jsx'
 import SmartImage from '../ui/SmartImage.jsx'
 import { cafes, heroImages } from '../../data/demoData.js'
 
+// staggered entrance (ms)
+const rise = (delay) => ({ className: 'motion-safe:animate-rise', style: { animationDelay: `${delay}ms` } })
+
+const HERO_IMG = 'motion-safe:group-hover:scale-[1.04]'
+
 const STATS = [
   { value: `${cafes.length}`, label: 'Campus cafes' },
   { value: '120+', label: 'Dishes' },
@@ -22,12 +27,15 @@ export default function Hero() {
       <div className="relative mx-auto grid max-w-7xl items-center gap-14 px-4 sm:px-6 lg:grid-cols-2 lg:gap-10 lg:px-8">
         {/* Copy */}
         <div className="text-center lg:text-left">
-          <span className="inline-flex items-center gap-2 rounded-full border border-brand-400/25 bg-brand-400/10 px-4 py-1.5 text-xs font-semibold text-brand-300 sm:text-sm">
+          <span
+            style={rise(0).style}
+            className="inline-flex items-center gap-2 rounded-full border motion-safe:animate-rise border-brand-400/25 bg-brand-400/10 px-4 py-1.5 text-xs font-semibold text-brand-300 sm:text-sm"
+          >
             <span className="size-2 animate-pulse rounded-full bg-brand-400" />
             Now serving {cafes.length} cafes across campus
           </span>
 
-          <h1 className="mt-6 text-4xl leading-[1.05] font-extrabold tracking-tight sm:text-5xl lg:text-6xl xl:text-7xl">
+          <h1 style={rise(90).style} className="mt-6 text-4xl motion-safe:animate-rise leading-[1.05] font-extrabold tracking-tight sm:text-5xl lg:text-6xl xl:text-7xl">
             Your Campus.
             <br />
             Your Cafes.
@@ -37,22 +45,22 @@ export default function Hero() {
             </span>
           </h1>
 
-          <p className="mx-auto mt-6 max-w-lg text-base leading-relaxed text-slate-400 sm:text-lg lg:mx-0">
+          <p style={rise(180).style} className="mx-auto mt-6 max-w-lg motion-safe:animate-rise text-base leading-relaxed text-slate-400 sm:text-lg lg:mx-0">
             Order from every university cafe in one place. Browse menus, pay online in seconds and
             pick up your food with a token — no queues, no waiting around.
           </p>
 
-          <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row lg:justify-start">
-            <Button href="/#cafes" size="lg">
+          <div style={rise(270).style} className="mt-8 flex flex-col justify-center gap-3 motion-safe:animate-rise sm:flex-row lg:justify-start">
+            <Button to="/#cafes" size="lg">
               Explore cafes
               <Icon name="arrowRight" className="size-5" />
             </Button>
-            <Button href="/#how-it-works" size="lg" variant="outline">
+            <Button to="/#how-it-works" size="lg" variant="outline">
               How it works
             </Button>
           </div>
 
-          <dl className="mx-auto mt-12 grid max-w-md grid-cols-3 gap-4 border-t border-white/10 pt-8 lg:mx-0">
+          <dl style={rise(360).style} className="mx-auto mt-12 grid motion-safe:animate-rise max-w-md grid-cols-3 gap-4 border-t border-white/10 pt-8 lg:mx-0">
             {STATS.map((stat) => (
               <div key={stat.label}>
                 <dt className="text-xs text-slate-500 sm:text-sm">{stat.label}</dt>
@@ -63,33 +71,42 @@ export default function Hero() {
         </div>
 
         {/* Visual */}
-        <div className="relative mx-auto w-full max-w-md sm:max-w-lg lg:max-w-none">
+        <div
+          style={rise(200).style}
+          className="relative mx-auto w-full max-w-md motion-safe:animate-rise sm:max-w-lg lg:max-w-none"
+        >
           <div className="grid grid-cols-5 grid-rows-2 gap-3 sm:gap-4">
             <SmartImage
               src={heroImages.main}
               priority
               alt="A table full of freshly prepared food"
               fallback="🍱"
-              className="col-span-3 row-span-2 h-80 w-full rounded-3xl ring-1 ring-white/10 sm:h-[440px]"
+              className="group col-span-3 row-span-2 h-80 w-full rounded-3xl ring-1 ring-white/10 sm:h-[440px]"
+              imgClassName={HERO_IMG}
             />
             <SmartImage
               src={heroImages.side}
               eager
               alt="Freshly baked pizza"
               fallback="🍕"
-              className="col-span-2 h-full w-full rounded-3xl ring-1 ring-white/10"
+              className="group col-span-2 h-full w-full rounded-3xl ring-1 ring-white/10"
+              imgClassName={HERO_IMG}
             />
             <SmartImage
               src={heroImages.small}
               eager
               alt="Cup of hot coffee"
               fallback="☕"
-              className="col-span-2 h-full w-full rounded-3xl ring-1 ring-white/10"
+              className="group col-span-2 h-full w-full rounded-3xl ring-1 ring-white/10"
+              imgClassName={HERO_IMG}
             />
           </div>
 
           {/* Floating order-token card */}
-          <div className="absolute -bottom-6 left-1/2 w-64 -translate-x-1/2 rounded-2xl border border-white/10 bg-ink-800/95 p-4 shadow-2xl shadow-black/40 sm:left-[-1.5rem] sm:translate-x-0">
+          <div
+            style={rise(650).style}
+            className="absolute -bottom-6 left-1/2 w-64 motion-safe:animate-rise -translate-x-1/2 rounded-2xl border border-white/10 bg-ink-800/95 p-4 shadow-2xl shadow-black/40 sm:left-[-1.5rem] sm:translate-x-0"
+          >
             <div className="flex items-center gap-3">
               <span className="grid size-10 place-items-center rounded-xl bg-emerald-500/15 text-emerald-400">
                 <Icon name="check" className="size-5" />
@@ -105,7 +122,10 @@ export default function Hero() {
           </div>
 
           {/* Floating rating chip */}
-          <div className="absolute -top-4 right-2 hidden items-center gap-2 rounded-full border border-white/10 bg-ink-800/95 px-4 py-2 shadow-xl sm:flex">
+          <div
+            style={rise(750).style}
+            className="absolute -top-4 right-2 hidden items-center motion-safe:animate-rise gap-2 rounded-full border border-white/10 bg-ink-800/95 px-4 py-2 shadow-xl sm:flex"
+          >
             <Icon name="star" filled className="size-4 text-amber-400" />
             <span className="text-sm font-semibold text-white">4.6</span>
             <span className="text-xs text-slate-400">avg. cafe rating</span>

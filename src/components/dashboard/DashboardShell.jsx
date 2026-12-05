@@ -1,4 +1,4 @@
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../../context/AuthContext.jsx'
 import { ROLE_LABELS } from '../../utils/roles.js'
 import Button from '../ui/Button.jsx'
@@ -7,7 +7,7 @@ import { CARD_INTERACTIVE } from '../ui/cardStyles.js'
 
 /**
  * Shared dashboard frame: greeting, role badge, logout and a grid of action cards.
- * cards: [{ icon, title, text, href?, soon? }]
+ * cards: [{ icon, title, text, href?, onClick?, badge?, soon? }]
  */
 export default function DashboardShell({ subtitle, cards = [], children }) {
   const { profile, role, logout } = useAuth()
@@ -48,6 +48,11 @@ export default function DashboardShell({ subtitle, cards = [], children }) {
                 </span>
                 <h2 className="mt-5 flex items-center gap-2 text-lg font-bold">
                   {card.title}
+                  {card.badge != null && (
+                    <span key={card.badge} className="animate-pop rounded-full bg-brand-400 px-2 py-0.5 text-xs font-bold text-ink-950">
+                      {card.badge}
+                    </span>
+                  )}
                   {card.soon && (
                     <span className="rounded-full bg-white/5 px-2 py-0.5 text-[10px] font-semibold tracking-wide text-slate-400 uppercase">
                       Soon
@@ -58,10 +63,22 @@ export default function DashboardShell({ subtitle, cards = [], children }) {
               </>
             )
             const base = 'rounded-2xl border border-white/10 bg-ink-800/70 p-6'
+            if (!card.soon && card.onClick) {
+              return (
+                <button
+                  key={card.title}
+                  type="button"
+                  onClick={card.onClick}
+                  className={`${base} text-left ${CARD_INTERACTIVE}`}
+                >
+                  {body}
+                </button>
+              )
+            }
             return card.href && !card.soon ? (
-              <a key={card.title} href={card.href} className={`${base} ${CARD_INTERACTIVE}`}>
+              <Link key={card.title} to={card.href} className={`${base} ${CARD_INTERACTIVE}`}>
                 {body}
-              </a>
+              </Link>
             ) : (
               <div key={card.title} className={`${base} opacity-80`}>
                 {body}

@@ -1,5 +1,7 @@
 import { useMemo, useState } from 'react'
 import SectionHeading from '../ui/SectionHeading.jsx'
+import CategoryTabs from '../ui/CategoryTabs.jsx'
+import Reveal from '../ui/Reveal.jsx'
 import CafeCard from './CafeCard.jsx'
 import { CATEGORIES, cafes } from '../../data/demoData.js'
 
@@ -11,6 +13,12 @@ export default function CafePreview() {
     [active],
   )
 
+  const counts = useMemo(() => {
+    const c = { All: cafes.length }
+    for (const cafe of cafes) c[cafe.category] = (c[cafe.category] ?? 0) + 1
+    return c
+  }, [])
+
   return (
     <section id="cafes" className="scroll-mt-20 py-20 lg:py-28">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
@@ -20,27 +28,16 @@ export default function CafePreview() {
           subtitle="From morning filter coffee to late-night pizza — pick a cafe and see what's cooking."
         />
 
-        <div className="-mx-4 mt-10 flex gap-2 overflow-x-auto px-4 pb-2 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:px-0">
-          {CATEGORIES.map((cat) => (
-            <button
-              key={cat}
-              type="button"
-              onClick={() => setActive(cat)}
-              aria-pressed={active === cat}
-              className={`shrink-0 rounded-full border px-4 py-2 text-sm font-medium transition-colors duration-300 ease-smooth ${
-                active === cat
-                  ? 'border-brand-400 bg-brand-400 text-ink-950'
-                  : 'border-white/10 bg-white/[0.03] text-slate-300 hover:border-brand-400/40 hover:text-white'
-              }`}
-            >
-              {cat}
-            </button>
-          ))}
-        </div>
+        <Reveal className="mt-10">
+          <CategoryTabs options={CATEGORIES} value={active} onChange={setActive} counts={counts} label="Filter cafes" />
+        </Reveal>
 
-        <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {visible.map((cafe) => (
-            <CafeCard key={cafe.id} cafe={cafe} />
+        {/* re-keyed per filter so the staggered entrance replays */}
+        <div key={active} className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          {visible.map((cafe, i) => (
+            <Reveal key={cafe.id} delay={Math.min(i, 5) * 80} className="h-full">
+              <CafeCard cafe={cafe} />
+            </Reveal>
           ))}
         </div>
       </div>

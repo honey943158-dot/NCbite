@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom'
 import Logo from '../ui/Logo.jsx'
 
 const COLUMNS = [
@@ -56,9 +57,9 @@ export default function Footer() {
                         </span>
                       </span>
                     ) : (
-                      <a href={link.href} className="text-slate-400 transition-colors duration-300 ease-smooth hover:text-brand-300">
+                      <Link to={link.href} className="text-slate-400 transition-colors duration-300 ease-smooth hover:text-brand-300">
                         {link.label}
-                      </a>
+                      </Link>
                     )}
                   </li>
                 ))}

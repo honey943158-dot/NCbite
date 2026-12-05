@@ -1,4 +1,5 @@
 import Icon from '../ui/Icon.jsx'
+import Reveal from '../ui/Reveal.jsx'
 
 const PERKS = ['Live order dashboard', 'Online payments, no cash hassle', 'Manage your own menu']
 
@@ -6,7 +7,7 @@ export default function PartnerCta() {
   return (
     <section id="partner" className="scroll-mt-20 pb-20 lg:pb-28">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="relative overflow-hidden rounded-3xl border border-brand-400/20 bg-linear-to-br from-ink-800 via-ink-800 to-brand-700/25 p-8 sm:p-12 lg:p-16">
+        <Reveal className="relative overflow-hidden rounded-3xl border border-brand-400/20 bg-linear-to-br from-ink-800 via-ink-800 to-brand-700/25 p-8 sm:p-12 lg:p-16">
           <div
             aria-hidden="true"
             className="absolute inset-0 bg-[radial-gradient(420px_circle_at_100%_100%,rgba(14,165,233,0.18),transparent_70%)]"
@@ -23,18 +24,20 @@ export default function PartnerCta() {
               </p>
             </div>
             <ul className="space-y-4">
-              {PERKS.map((perk) => (
-                <li
+              {PERKS.map((perk, i) => (
+                <Reveal
+                  as="li"
                   key={perk}
+                  delay={150 + i * 90}
                   className="flex items-center gap-3 rounded-2xl border border-white/10 bg-ink-950/50 px-5 py-4"
                 >
                   <Icon name="check" className="size-5 shrink-0 text-brand-400" />
                   <span className="font-medium text-white">{perk}</span>
-                </li>
+                </Reveal>
               ))}
             </ul>
           </div>
-        </div>
+        </Reveal>
       </div>
     </section>
   )

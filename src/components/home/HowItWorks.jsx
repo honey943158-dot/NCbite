@@ -1,5 +1,6 @@
 import SectionHeading from '../ui/SectionHeading.jsx'
 import Icon from '../ui/Icon.jsx'
+import Reveal from '../ui/Reveal.jsx'
 
 const STEPS = [
   {
@@ -42,8 +43,10 @@ export default function HowItWorks() {
             className="absolute top-8 right-[12%] left-[12%] hidden border-t border-dashed border-brand-400/25 lg:block"
           />
           {STEPS.map((step, i) => (
-            <li
+            <Reveal
+              as="li"
               key={step.title}
+              delay={i * 100}
               className="relative rounded-2xl border border-white/10 bg-ink-800/60 p-6 text-center"
             >
               <span className="relative mx-auto grid size-16 place-items-center rounded-2xl bg-brand-400 text-ink-950 shadow-md shadow-brand-500/25">
@@ -54,7 +57,7 @@ export default function HowItWorks() {
               </span>
               <h3 className="mt-6 text-lg font-bold">{step.title}</h3>
               <p className="mt-2 text-sm leading-relaxed text-slate-400">{step.text}</p>
-            </li>
+            </Reveal>
           ))}
         </ol>
       </div>

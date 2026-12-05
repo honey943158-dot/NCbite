@@ -15,11 +15,18 @@ manages cafes and owners.
 | 1 | Project setup + landing page (demo data) | ✅ Done |
 | 2 | Firebase auth + role-based routes | ✅ Done |
 | 3 | Admin: cafes & owners | ⏳ Next |
-| 4 | Cafe menus (student view + owner management) | — |
-| 5 | Cart | — |
+| 4 | Cafe menus (student view + owner management) | 🟡 Student menu pages done (demo data); owner management pending |
+| 5 | Cart | ✅ Done (single-cafe cart, saved in localStorage) |
 | 6 | Razorpay payments + order tokens (Vercel functions) | — |
 | 7 | Live order management | — |
 | 8 | Security rules & polish | — |
+
+## Ordering flow (demo data)
+
+- `/cafes/:cafeId` is a cafe's menu page: banner, category tabs, dishes and a Back button.
+- Clicking a dish opens a detail sheet with a quantity selector and an **Add to cart** button.
+- The cart is global (navbar badge + slide-in drawer). It holds one cafe at a time and survives navigation and reloads.
+- Checkout is a placeholder until Razorpay ships in Phase 6.
 
 ## Run locally
 

@@ -1,5 +1,10 @@
 import { Routes, Route } from 'react-router-dom'
 import Navbar from './components/layout/Navbar.jsx'
+import ScrollManager from './components/layout/ScrollManager.jsx'
+import CartDrawer from './components/cart/CartDrawer.jsx'
+import CartToast from './components/cart/CartToast.jsx'
+import CartConflictDialog from './components/cart/CartConflictDialog.jsx'
+import CafeMenu from './pages/CafeMenu.jsx'
 import Footer from './components/layout/Footer.jsx'
 import ProtectedRoute from './components/auth/ProtectedRoute.jsx'
 import AuthLayout from './components/auth/AuthLayout.jsx'
@@ -16,10 +21,12 @@ import { ROLES } from './utils/roles.js'
 export default function App() {
   return (
     <div className="flex min-h-screen flex-col">
+      <ScrollManager />
       <Navbar />
       <main className="flex-1">
         <Routes>
           <Route path="/" element={<Home />} />
+          <Route path="/cafes/:cafeId" element={<CafeMenu />} />
           <Route element={<AuthLayout />}>
             <Route path="/login" element={<Login />} />
             <Route path="/signup" element={<Signup />} />
@@ -62,6 +69,11 @@ export default function App() {
         </Routes>
       </main>
       <Footer />
+
+      {/* global cart UI, available on every page */}
+      <CartDrawer />
+      <CartToast />
+      <CartConflictDialog />
     </div>
   )
 }

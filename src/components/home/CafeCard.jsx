@@ -1,11 +1,14 @@
+import { Link } from 'react-router-dom'
 import Icon from '../ui/Icon.jsx'
 import SmartImage from '../ui/SmartImage.jsx'
 import { CARD_INTERACTIVE, CARD_MEDIA } from '../ui/cardStyles.js'
 
 export default function CafeCard({ cafe }) {
   return (
-    <article
-      className={`flex flex-col overflow-hidden rounded-2xl border border-white/10 bg-ink-800/70 ${CARD_INTERACTIVE}`}
+    <Link
+      to={`/cafes/${cafe.id}`}
+      aria-label={`View menu of ${cafe.name}`}
+      className={`flex h-full flex-col overflow-hidden rounded-2xl border border-white/10 bg-ink-800/70 ${CARD_INTERACTIVE}`}
     >
       <div className="relative h-48 overflow-hidden">
         <SmartImage
@@ -38,7 +41,7 @@ export default function CafeCard({ cafe }) {
       </div>
 
       <div className="flex flex-1 flex-col p-5">
-        <h3 className="text-xl font-bold">{cafe.name}</h3>
+        <h3 className="text-xl font-bold transition-colors duration-300 group-hover:text-brand-300">{cafe.name}</h3>
         <p className="mt-1 text-sm text-slate-400">{cafe.specialties}</p>
 
         <div className="mt-4 flex flex-wrap gap-x-4 gap-y-2 text-sm text-slate-400">
@@ -58,13 +61,12 @@ export default function CafeCard({ cafe }) {
           </p>
           <span
             className="inline-flex items-center gap-1 text-sm font-semibold text-brand-400 transition-transform duration-300 ease-smooth motion-safe:group-hover:translate-x-1"
-            title="Full menus arrive in an upcoming update"
           >
             View menu
             <Icon name="arrowRight" className="size-4" />
           </span>
         </div>
       </div>
-    </article>
+    </Link>
   )
 }

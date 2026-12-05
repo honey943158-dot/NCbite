@@ -27,6 +27,10 @@
   --animate-fade-in: fade-in 0.25s ease-out both;
   --animate-form-in: form-in 0.3s cubic-bezier(0.22, 0.61, 0.36, 1) both;
   --animate-drift: drift 18s ease-in-out infinite alternate;
+  --animate-rise: rise 0.6s cubic-bezier(0.22, 0.61, 0.36, 1) both;
+  --animate-pop: pop 0.35s cubic-bezier(0.22, 0.61, 0.36, 1);
+  --animate-shimmer: shimmer 1.4s linear infinite;
+  --animate-banner: banner 0.9s cubic-bezier(0.22, 0.61, 0.36, 1) both;
 
   @keyframes fade-up {
     from {
@@ -61,6 +65,47 @@
     }
   }
 
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(22px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  @keyframes pop {
+    0% {
+      transform: scale(1);
+    }
+    45% {
+      transform: scale(1.22);
+    }
+    100% {
+      transform: scale(1);
+    }
+  }
+
+  @keyframes banner {
+    from {
+      transform: scale(1.08);
+    }
+    to {
+      transform: scale(1);
+    }
+  }
+
+  @keyframes shimmer {
+    from {
+      transform: translateX(-100%);
+    }
+    to {
+      transform: translateX(100%);
+    }
+  }
+
   @keyframes drift {
     from {
       transform: translate3d(-4%, -3%, 0) scale(1);
@@ -74,6 +119,7 @@
 @layer base {
   html {
     scroll-behavior: smooth;
+    scrollbar-gutter: stable; /* no layout jump when overlays lock scrolling */
   }
 
   body {
@@ -102,5 +148,28 @@
     *:not(.animate-spin)::after {
       animation: none !important;
     }
+  }
+}
+
+/* Scroll reveal (driven by <Reveal>, IntersectionObserver). Opacity + transform only. */
+.reveal {
+  opacity: 0;
+  transform: translateY(26px);
+  transition:
+    opacity 0.6s cubic-bezier(0.22, 0.61, 0.36, 1),
+    transform 0.6s cubic-bezier(0.22, 0.61, 0.36, 1);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+
+.reveal.is-visible {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* still fade in, but don't move */
+  .reveal {
+    transform: none;
+    transition: opacity 0.3s ease-out;
   }
 }

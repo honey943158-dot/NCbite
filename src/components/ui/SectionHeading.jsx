@@ -1,7 +1,9 @@
+import Reveal from './Reveal.jsx'
+
 export default function SectionHeading({ eyebrow, title, subtitle, align = 'left', children }) {
   const centered = align === 'center'
   return (
-    <div
+    <Reveal
       className={`flex flex-col gap-6 md:flex-row md:items-end md:justify-between ${
         centered ? 'items-center text-center md:flex-col md:items-center' : ''
       }`}
@@ -14,6 +16,6 @@ export default function SectionHeading({ eyebrow, title, subtitle, align = 'left
         {subtitle && <p className="mt-4 text-base text-slate-400 sm:text-lg">{subtitle}</p>}
       </div>
       {children}
-    </div>
+    </Reveal>
   )
 }

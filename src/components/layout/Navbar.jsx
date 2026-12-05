@@ -1,7 +1,10 @@
 import { useEffect, useState } from 'react'
+import { useLocation, useNavigate } from 'react-router-dom'
 import Logo from '../ui/Logo.jsx'
 import Button from '../ui/Button.jsx'
 import Icon from '../ui/Icon.jsx'
+import { useAuth } from '../../context/AuthContext.jsx'
+import { dashboardPath } from '../../utils/roles.js'
 
 export const NAV_LINKS = [
   { label: 'Cafes', href: '/#cafes' },
@@ -13,6 +16,9 @@ export const NAV_LINKS = [
 export default function Navbar() {
   const [scrolled, setScrolled] = useState(false)
   const [open, setOpen] = useState(false)
+  const { user, profile, role, loading, logout } = useAuth()
+  const navigate = useNavigate()
+  const location = useLocation()
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 12)
@@ -21,7 +27,48 @@ export default function Navbar() {
     return () => window.removeEventListener('scroll', onScroll)
   }, [])
 
+  // Close the mobile menu on navigation
+  useEffect(() => setOpen(false), [location.pathname])
+
   const closeMenu = () => setOpen(false)
+  const isLoggedIn = Boolean(user && profile)
+  const initial = (profile?.name ?? user?.email ?? '?').charAt(0).toUpperCase()
+
+  const handleLogout = async () => {
+    closeMenu()
+    await logout()
+    navigate('/', { replace: true })
+  }
+
+  const authActions = (mobile) => {
+    if (loading) return null
+    if (isLoggedIn) {
+      return (
+        <>
+          <Button to={dashboardPath(role)} size={mobile ? 'md' : 'sm'} variant={mobile ? 'outline' : 'ghost'}>
+            <span className="grid size-6 place-items-center rounded-full bg-brand-500 text-xs font-bold text-white">
+              {initial}
+            </span>
+            Dashboard
+          </Button>
+          <Button onClick={handleLogout} size={mobile ? 'md' : 'sm'} variant="outline">
+            <Icon name="logOut" className="size-4" />
+            Log out
+          </Button>
+        </>
+      )
+    }
+    return (
+      <>
+        <Button to="/login" size={mobile ? 'md' : 'sm'} variant={mobile ? 'outline' : 'ghost'}>
+          Log in
+        </Button>
+        <Button to="/signup" size={mobile ? 'md' : 'sm'}>
+          Sign up
+        </Button>
+      </>
+    )
+  }
 
   return (
     <header
@@ -47,14 +94,7 @@ export default function Navbar() {
           ))}
         </ul>
 
-        <div className="hidden items-center gap-2 md:flex">
-          <Button variant="ghost" size="sm" disabled title="Login arrives in the next update">
-            Log in
-          </Button>
-          <Button href="/#cafes" size="sm">
-            Order now
-          </Button>
-        </div>
+        <div className="hidden items-center gap-2 md:flex">{authActions(false)}</div>
 
         <button
           type="button"
@@ -82,14 +122,7 @@ export default function Navbar() {
               </li>
             ))}
           </ul>
-          <div className="mt-4 grid grid-cols-2 gap-3">
-            <Button variant="outline" disabled>
-              Log in
-            </Button>
-            <Button href="/#cafes" onClick={closeMenu}>
-              Order now
-            </Button>
-          </div>
+          <div className="mt-4 grid grid-cols-2 gap-3">{authActions(true)}</div>
         </div>
       )}
     </header>

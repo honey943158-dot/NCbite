@@ -1,0 +1,65 @@
+rules_version = '2';
+
+// NCBite Firestore security rules.
+// Roles live in users/{uid}.role and can only be changed by an admin.
+// The first admin is created manually in the Firebase Console (see README).
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isSelf(uid) {
+      return signedIn() && request.auth.uid == uid;
+    }
+
+    function myProfilePath() {
+      return /databases/$(database)/documents/users/$(request.auth.uid);
+    }
+
+    function isAdmin() {
+      return signedIn()
+        && exists(myProfilePath())
+        && get(myProfilePath()).data.role == 'admin';
+    }
+
+    function validName(name) {
+      return name is string && name.size() > 0 && name.size() <= 60;
+    }
+
+    // ---------- Users ----------
+    match /users/{userId} {
+      allow read: if isSelf(userId) || isAdmin();
+
+      // Public signup: only your own doc, only as a student, no extra fields.
+      allow create: if isSelf(userId)
+        && request.resource.data.keys().hasOnly(['name', 'email', 'role', 'createdAt'])
+        && request.resource.data.role == 'student'
+        && request.resource.data.email == request.auth.token.email
+        && validName(request.resource.data.name)
+        && request.resource.data.createdAt == request.time;
+
+      // Users may only edit their name. Admins may change role / cafe assignment.
+      allow update: if (
+          isSelf(userId)
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name'])
+          && validName(request.resource.data.name)
+        ) || (
+          isAdmin()
+          && request.resource.data.role in ['student', 'owner', 'admin']
+        );
+
+      allow delete: if isAdmin();
+    }
+
+    // ---------- Cafes (managed by admin, public to read) ----------
+    match /cafes/{cafeId} {
+      allow read: if true;
+      allow create, update, delete: if isAdmin();
+    }
+
+    // Everything else is denied by default.
+    // Menu items and orders get their own rules in later phases.
+  }
+}

@@ -13,14 +13,15 @@ const COLUMNS = [
     title: 'For cafes',
     links: [
       { label: 'Partner with NCBite', href: '/#partner' },
-      { label: 'Owner dashboard', soon: true },
+      { label: 'Owner dashboard', href: '/owner' },
     ],
   },
   {
     title: 'Account',
     links: [
-      { label: 'Student login', soon: true },
-      { label: 'My orders', soon: true },
+      { label: 'Log in', href: '/login' },
+      { label: 'Create account', href: '/signup' },
+      { label: 'My dashboard', href: '/dashboard' },
     ],
   },
 ]

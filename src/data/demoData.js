@@ -2,11 +2,20 @@
 // From Phase 4 onwards this is replaced by data from Cloud Firestore.
 
 const unsplash = (id, w = 800) =>
-  `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=${w}&q=75`
+  `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=${w}&q=70`
+
+// Responsive sources so phones download smaller images
+const srcSet = (id, widths) => widths.map((w) => `${unsplash(id, w)} ${w}w`).join(', ')
+
+const withImage = (item, id, w, widths) => ({
+  ...item,
+  image: unsplash(id, w),
+  imageSrcSet: srcSet(id, widths),
+})
 
 export const CATEGORIES = ['All', 'Coffee', 'North Indian', 'South Indian', 'Fast Food', 'Healthy', 'Desserts']
 
-export const cafes = [
+const rawCafes = [
   {
     id: 'brew-lab',
     name: 'The Brew Lab',
@@ -17,7 +26,7 @@ export const cafes = [
     prepTime: '5–10 min',
     priceForOne: 120,
     isOpen: true,
-    image: unsplash('1554118811-1e0d58224f24'),
+    imageId: '1554118811-1e0d58224f24',
     emoji: '☕',
   },
   {
@@ -30,7 +39,7 @@ export const cafes = [
     prepTime: '15–20 min',
     priceForOne: 150,
     isOpen: true,
-    image: unsplash('1585937421612-70a008356fbe'),
+    imageId: '1585937421612-70a008356fbe',
     emoji: '🍛',
   },
   {
@@ -43,7 +52,7 @@ export const cafes = [
     prepTime: '10–15 min',
     priceForOne: 90,
     isOpen: true,
-    image: unsplash('1589301760014-d929f3979dbc'),
+    imageId: '1589301760014-d929f3979dbc',
     emoji: '🥞',
   },
   {
@@ -56,7 +65,7 @@ export const cafes = [
     prepTime: '12–18 min',
     priceForOne: 160,
     isOpen: true,
-    image: unsplash('1513104890138-7c749659a591'),
+    imageId: '1513104890138-7c749659a591',
     emoji: '🍕',
   },
   {
@@ -70,7 +79,7 @@ export const cafes = [
     priceForOne: 140,
     isOpen: false,
     opensAt: '11:00 AM',
-    image: unsplash('1512621776951-a57141f2eefd'),
+    imageId: '1512621776951-a57141f2eefd',
     emoji: '🥗',
   },
   {
@@ -83,12 +92,12 @@ export const cafes = [
     prepTime: '5–8 min',
     priceForOne: 110,
     isOpen: true,
-    image: unsplash('1563805042-7684c019e1cb'),
+    imageId: '1563805042-7684c019e1cb',
     emoji: '🍨',
   },
 ]
 
-export const popularFoods = [
+const rawFoods = [
   {
     id: 'masala-dosa',
     name: 'Masala Dosa',
@@ -96,7 +105,7 @@ export const popularFoods = [
     price: 70,
     isVeg: true,
     bestseller: true,
-    image: unsplash('1668236543090-82eba5ee5976', 600),
+    imageId: '1668236543090-82eba5ee5976',
     emoji: '🥞',
   },
   {
@@ -106,7 +115,7 @@ export const popularFoods = [
     price: 140,
     isVeg: true,
     bestseller: true,
-    image: unsplash('1631452180519-c014fe946bc7', 600),
+    imageId: '1631452180519-c014fe946bc7',
     emoji: '🍛',
   },
   {
@@ -116,7 +125,7 @@ export const popularFoods = [
     price: 160,
     isVeg: false,
     bestseller: false,
-    image: unsplash('1563379091339-03b21ab4a4f8', 600),
+    imageId: '1563379091339-03b21ab4a4f8',
     emoji: '🍗',
   },
   {
@@ -126,7 +135,7 @@ export const popularFoods = [
     price: 80,
     isVeg: true,
     bestseller: true,
-    image: unsplash('1461023058943-07fcbe16d735', 600),
+    imageId: '1461023058943-07fcbe16d735',
     emoji: '🧋',
   },
   {
@@ -136,7 +145,7 @@ export const popularFoods = [
     price: 90,
     isVeg: true,
     bestseller: false,
-    image: unsplash('1568901346375-23c9450c58cd', 600),
+    imageId: '1568901346375-23c9450c58cd',
     emoji: '🍔',
   },
   {
@@ -146,7 +155,7 @@ export const popularFoods = [
     price: 150,
     isVeg: true,
     bestseller: false,
-    image: unsplash('1565299624946-b28f40a0ae38', 600),
+    imageId: '1565299624946-b28f40a0ae38',
     emoji: '🍕',
   },
   {
@@ -156,7 +165,7 @@ export const popularFoods = [
     price: 130,
     isVeg: true,
     bestseller: false,
-    image: unsplash('1546069901-ba9599a7e63c', 600),
+    imageId: '1546069901-ba9599a7e63c',
     emoji: '🥗',
   },
   {
@@ -166,13 +175,17 @@ export const popularFoods = [
     price: 110,
     isVeg: true,
     bestseller: true,
-    image: unsplash('1562376552-0d160a2f238d', 600),
+    imageId: '1562376552-0d160a2f238d',
     emoji: '🧇',
   },
 ]
 
+export const cafes = rawCafes.map(({ imageId, ...c }) => withImage(c, imageId, 640, [400, 640, 960]))
+
+export const popularFoods = rawFoods.map(({ imageId, ...f }) => withImage(f, imageId, 480, [320, 480, 720]))
+
 export const heroImages = {
-  main: unsplash('1504674900247-0877df9cc836', 1000),
-  side: unsplash('1565299624946-b28f40a0ae38', 500),
-  small: unsplash('1495474472287-4d71bcdd2085', 500),
+  main: unsplash('1504674900247-0877df9cc836', 900),
+  side: unsplash('1565299624946-b28f40a0ae38', 400),
+  small: unsplash('1495474472287-4d71bcdd2085', 400),
 }

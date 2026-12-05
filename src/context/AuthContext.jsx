@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useRef, useState } from 'react'
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import {
   createUserWithEmailAndPassword,
   deleteUser,
@@ -16,6 +16,7 @@ const AuthContext = createContext(null)
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null) // Firebase Auth user
   const [profile, setProfile] = useState(null) // Firestore users/{uid} document
+  const [profileError, setProfileError] = useState(null) // why the profile couldn't load
   const [loading, setLoading] = useState(isFirebaseConfigured)
   const unsubProfile = useRef(() => {})
 
@@ -26,6 +27,7 @@ export function AuthProvider({ children }) {
       unsubProfile.current()
       unsubProfile.current = () => {}
       setUser(firebaseUser)
+      setProfileError(null)
 
       if (!firebaseUser) {
         setProfile(null)
@@ -39,11 +41,13 @@ export function AuthProvider({ children }) {
         doc(db, 'users', firebaseUser.uid),
         (snap) => {
           setProfile(snap.exists() ? { id: snap.id, ...snap.data() } : null)
+          setProfileError(null)
           setLoading(false)
         },
         (error) => {
-          console.error('[NCBite] Failed to load profile', error)
+          console.error('[NCBite] Failed to load profile:', error.code, error.message)
           setProfile(null)
+          setProfileError(error)
           setLoading(false)
         },
       )
@@ -55,10 +59,13 @@ export function AuthProvider({ children }) {
     }
   }, [])
 
-  const login = (email, password) => signInWithEmailAndPassword(auth, email.trim(), password)
+  const login = useCallback(
+    (email, password) => signInWithEmailAndPassword(auth, email.trim(), password),
+    [],
+  )
 
   // Public signup always creates a Student. Firestore rules reject any other role.
-  const signup = async ({ name, email, password }) => {
+  const signup = useCallback(async ({ name, email, password }) => {
     const { user: newUser } = await createUserWithEmailAndPassword(auth, email.trim(), password)
     try {
       await updateProfile(newUser, { displayName: name })
@@ -69,28 +76,34 @@ export function AuthProvider({ children }) {
         createdAt: serverTimestamp(),
       })
     } catch (error) {
+      console.error('[NCBite] Failed to create profile:', error.code, error.message)
       // Don't leave an auth account without a profile behind.
       await deleteUser(newUser).catch(() => {})
       throw error
     }
-  }
+  }, [])
 
-  const logout = async () => {
+  const logout = useCallback(async () => {
     unsubProfile.current()
     unsubProfile.current = () => {}
     await signOut(auth)
-  }
+  }, [])
 
-  const value = {
-    user,
-    profile,
-    role: profile?.role ?? null,
-    loading,
-    isConfigured: isFirebaseConfigured,
-    login,
-    signup,
-    logout,
-  }
+  // Memoised so consumers only re-render when auth state actually changes.
+  const value = useMemo(
+    () => ({
+      user,
+      profile,
+      profileError,
+      role: profile?.role ?? null,
+      loading,
+      isConfigured: isFirebaseConfigured,
+      login,
+      signup,
+      logout,
+    }),
+    [user, profile, profileError, loading, login, signup, logout],
+  )
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
 }

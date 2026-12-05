@@ -1,28 +1,33 @@
 import Icon from '../ui/Icon.jsx'
 import SmartImage from '../ui/SmartImage.jsx'
+import { CARD_INTERACTIVE, CARD_MEDIA } from '../ui/cardStyles.js'
 
 export default function CafeCard({ cafe }) {
   return (
-    <article className="card-lift group flex flex-col overflow-hidden rounded-2xl border border-white/10 bg-ink-800/70">
+    <article
+      className={`flex flex-col overflow-hidden rounded-2xl border border-white/10 bg-ink-800/70 ${CARD_INTERACTIVE}`}
+    >
       <div className="relative h-48 overflow-hidden">
         <SmartImage
           src={cafe.image}
+          srcSet={cafe.imageSrcSet}
+          sizes="(min-width: 1024px) 400px, (min-width: 640px) 50vw, 100vw"
           alt={cafe.name}
           fallback={cafe.emoji}
-          className="card-media h-full w-full"
+          className={`h-full w-full ${CARD_MEDIA}`}
         />
         <div className="absolute inset-0 bg-linear-to-t from-ink-900/90 via-ink-900/10 to-transparent" />
 
         <span
-          className={`absolute top-4 left-4 inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold backdrop-blur-md ${
-            cafe.isOpen ? 'bg-emerald-500/20 text-emerald-300' : 'bg-ink-950/70 text-slate-300'
+          className={`absolute top-4 left-4 inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold ${
+            cafe.isOpen ? 'bg-ink-950/80 text-emerald-300' : 'bg-ink-950/80 text-slate-300'
           }`}
         >
           <span className={`size-1.5 rounded-full ${cafe.isOpen ? 'bg-emerald-400' : 'bg-slate-400'}`} />
           {cafe.isOpen ? 'Open now' : `Opens ${cafe.opensAt}`}
         </span>
 
-        <span className="absolute top-4 right-4 inline-flex items-center gap-1 rounded-full bg-ink-950/70 px-2.5 py-1 text-xs font-semibold text-white backdrop-blur-md">
+        <span className="absolute top-4 right-4 inline-flex items-center gap-1 rounded-full bg-ink-950/80 px-2.5 py-1 text-xs font-semibold text-white">
           <Icon name="star" filled className="size-3.5 text-amber-400" />
           {cafe.rating.toFixed(1)}
         </span>

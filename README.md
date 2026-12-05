@@ -49,6 +49,20 @@ the login pages list exactly which variables are missing, and the browser consol
 (`measurementId` is only needed for Google Analytics, which NCBite doesn't use.)
 Vite bakes these values in at build time, so **redeploy after changing them on Vercel**.
 
+### Login troubleshooting
+
+Every login/signup error shows a friendly message plus the Firebase error code.
+
+| You see | Fix |
+|---|---|
+| "Firebase is not configured" + list of variables | Add the listed `VITE_FIREBASE_*` variables in Vercel (exact names, no quotes needed) and **Redeploy** |
+| `auth/configuration-not-found` | Firebase Console → Authentication → **Get started**, then enable Email/Password |
+| `auth/operation-not-allowed` | Authentication → Sign-in method → enable **Email/Password** |
+| `auth/api-key-not-valid…` / `auth/invalid-api-key` | `VITE_FIREBASE_API_KEY` is wrong — copy it again from Project settings → Your apps |
+| `permission-denied` | Publish the current `firestore.rules` (Firestore → Rules → Publish) |
+| `not-found` / `failed-precondition` | Create the Firestore database (Firestore Database → Create database) |
+| "Account not set up" after login | The account has no `users/{uid}` document (e.g. created in the Console). Sign up via the website instead |
+
 ### Roles
 
 | Role | How it is created | Dashboard |

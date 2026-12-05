@@ -14,8 +14,8 @@ export default function Hero() {
     <section className="relative overflow-hidden pt-28 pb-20 sm:pt-32 lg:pt-40 lg:pb-28">
       {/* Background glow */}
       <div aria-hidden="true" className="pointer-events-none absolute inset-0">
-        <div className="absolute -top-40 right-[-10%] size-[560px] rounded-full bg-brand-500/12 blur-[140px]" />
-        <div className="absolute bottom-[-20%] left-[-10%] size-[420px] rounded-full bg-brand-700/10 blur-[120px]" />
+        {/* Soft glows as gradients (no blur filter = cheap to paint) */}
+        <div className="absolute inset-0 bg-[radial-gradient(640px_circle_at_88%_0%,rgba(14,165,233,0.16),transparent_65%),radial-gradient(520px_circle_at_0%_100%,rgba(3,105,161,0.14),transparent_65%)]" />
         <div className="absolute inset-0 bg-[radial-gradient(rgba(255,255,255,0.06)_1px,transparent_1px)] [background-size:28px_28px] [mask-image:linear-gradient(to_bottom,black,transparent_80%)]" />
       </div>
 
@@ -67,18 +67,21 @@ export default function Hero() {
           <div className="grid grid-cols-5 grid-rows-2 gap-3 sm:gap-4">
             <SmartImage
               src={heroImages.main}
+              priority
               alt="A table full of freshly prepared food"
               fallback="🍱"
               className="col-span-3 row-span-2 h-80 w-full rounded-3xl ring-1 ring-white/10 sm:h-[440px]"
             />
             <SmartImage
               src={heroImages.side}
+              eager
               alt="Freshly baked pizza"
               fallback="🍕"
               className="col-span-2 h-full w-full rounded-3xl ring-1 ring-white/10"
             />
             <SmartImage
               src={heroImages.small}
+              eager
               alt="Cup of hot coffee"
               fallback="☕"
               className="col-span-2 h-full w-full rounded-3xl ring-1 ring-white/10"
@@ -86,7 +89,7 @@ export default function Hero() {
           </div>
 
           {/* Floating order-token card */}
-          <div className="absolute -bottom-6 left-1/2 w-64 -translate-x-1/2 rounded-2xl border border-white/10 bg-ink-800/90 p-4 shadow-2xl shadow-black/40 backdrop-blur-xl sm:left-[-1.5rem] sm:translate-x-0">
+          <div className="absolute -bottom-6 left-1/2 w-64 -translate-x-1/2 rounded-2xl border border-white/10 bg-ink-800/95 p-4 shadow-2xl shadow-black/40 sm:left-[-1.5rem] sm:translate-x-0">
             <div className="flex items-center gap-3">
               <span className="grid size-10 place-items-center rounded-xl bg-emerald-500/15 text-emerald-400">
                 <Icon name="check" className="size-5" />
@@ -102,7 +105,7 @@ export default function Hero() {
           </div>
 
           {/* Floating rating chip */}
-          <div className="absolute -top-4 right-2 hidden items-center gap-2 rounded-full border border-white/10 bg-ink-800/90 px-4 py-2 shadow-xl backdrop-blur-xl sm:flex">
+          <div className="absolute -top-4 right-2 hidden items-center gap-2 rounded-full border border-white/10 bg-ink-800/95 px-4 py-2 shadow-xl sm:flex">
             <Icon name="star" filled className="size-4 text-amber-400" />
             <span className="text-sm font-semibold text-white">4.6</span>
             <span className="text-xs text-slate-400">avg. cafe rating</span>

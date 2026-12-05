@@ -1,4 +1,5 @@
 import SmartImage from '../ui/SmartImage.jsx'
+import { CARD_INTERACTIVE, CARD_MEDIA } from '../ui/cardStyles.js'
 
 /** Indian-style veg / non-veg marker */
 function DietMark({ isVeg }) {
@@ -17,16 +18,18 @@ function DietMark({ isVeg }) {
 
 export default function FoodCard({ food }) {
   return (
-    <article className="card-lift group overflow-hidden rounded-2xl border border-white/10 bg-ink-800/70">
+    <article className={`overflow-hidden rounded-2xl border border-white/10 bg-ink-800/70 ${CARD_INTERACTIVE}`}>
       <div className="relative h-44 overflow-hidden">
         <SmartImage
           src={food.image}
+          srcSet={food.imageSrcSet}
+          sizes="(min-width: 1024px) 300px, (min-width: 480px) 50vw, 100vw"
           alt={food.name}
           fallback={food.emoji}
-          className="card-media h-full w-full"
+          className={`h-full w-full ${CARD_MEDIA}`}
         />
         {food.bestseller && (
-          <span className="absolute top-3 left-3 rounded-full border border-brand-400/30 bg-ink-950/75 px-2.5 py-1 text-[11px] font-bold tracking-wide text-brand-300 uppercase backdrop-blur-md">
+          <span className="absolute top-3 left-3 rounded-full border border-brand-400/30 bg-ink-950/85 px-2.5 py-1 text-[11px] font-bold tracking-wide text-brand-300 uppercase">
             Bestseller
           </span>
         )}

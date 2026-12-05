@@ -9,7 +9,7 @@ export default function PartnerCta() {
         <div className="relative overflow-hidden rounded-3xl border border-brand-400/20 bg-linear-to-br from-ink-800 via-ink-800 to-brand-700/25 p-8 sm:p-12 lg:p-16">
           <div
             aria-hidden="true"
-            className="absolute -right-24 -bottom-24 size-80 rounded-full bg-brand-500/15 blur-[100px]"
+            className="absolute inset-0 bg-[radial-gradient(420px_circle_at_100%_100%,rgba(14,165,233,0.18),transparent_70%)]"
           />
           <div className="relative grid items-center gap-10 lg:grid-cols-2">
             <div>
@@ -26,7 +26,7 @@ export default function PartnerCta() {
               {PERKS.map((perk) => (
                 <li
                   key={perk}
-                  className="flex items-center gap-3 rounded-2xl border border-white/10 bg-ink-950/40 px-5 py-4 backdrop-blur"
+                  className="flex items-center gap-3 rounded-2xl border border-white/10 bg-ink-950/50 px-5 py-4"
                 >
                   <Icon name="check" className="size-5 shrink-0 text-brand-400" />
                   <span className="font-medium text-white">{perk}</span>

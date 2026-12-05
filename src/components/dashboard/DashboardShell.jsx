@@ -3,6 +3,7 @@ import { useAuth } from '../../context/AuthContext.jsx'
 import { ROLE_LABELS } from '../../utils/roles.js'
 import Button from '../ui/Button.jsx'
 import Icon from '../ui/Icon.jsx'
+import { CARD_INTERACTIVE } from '../ui/cardStyles.js'
 
 /**
  * Shared dashboard frame: greeting, role badge, logout and a grid of action cards.
@@ -58,7 +59,7 @@ export default function DashboardShell({ subtitle, cards = [], children }) {
             )
             const base = 'rounded-2xl border border-white/10 bg-ink-800/70 p-6'
             return card.href && !card.soon ? (
-              <a key={card.title} href={card.href} className={`${base} card-lift`}>
+              <a key={card.title} href={card.href} className={`${base} ${CARD_INTERACTIVE}`}>
                 {body}
               </a>
             ) : (

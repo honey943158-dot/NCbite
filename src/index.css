@@ -20,9 +20,55 @@
   --color-brand-600: #0284c7;
   --color-brand-700: #0369a1;
 
-  /* Shared motion + elevation tokens */
   --ease-smooth: cubic-bezier(0.22, 0.61, 0.36, 1);
-  --shadow-glow: 0 16px 36px -16px rgb(56 189 248 / 0.35);
+
+  /* Entrance / feedback animations (transform + opacity only) */
+  --animate-fade-up: fade-up 0.4s cubic-bezier(0.22, 0.61, 0.36, 1) both;
+  --animate-fade-in: fade-in 0.25s ease-out both;
+  --animate-form-in: form-in 0.3s cubic-bezier(0.22, 0.61, 0.36, 1) both;
+  --animate-drift: drift 18s ease-in-out infinite alternate;
+
+  @keyframes fade-up {
+    from {
+      opacity: 0;
+      transform: translateY(16px) scale(0.985);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+      transform: translateY(-4px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  @keyframes form-in {
+    from {
+      opacity: 0;
+      transform: translateX(12px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  @keyframes drift {
+    from {
+      transform: translate3d(-4%, -3%, 0) scale(1);
+    }
+    to {
+      transform: translate3d(4%, 3%, 0) scale(1.08);
+    }
+  }
 }
 
 @layer base {
@@ -41,69 +87,20 @@
   ::selection {
     @apply bg-brand-400 text-ink-950;
   }
-}
 
-/*
- * Interactive cards (dish + cafe cards).
- * Unlayered on purpose so the hover border/shadow wins over Tailwind utilities.
- * Hover styles only apply on devices with a real pointer, so taps on phones
- * don't leave cards "stuck" in the hover state.
- */
-.card-lift {
-  transition:
-    transform 0.35s var(--ease-smooth),
-    box-shadow 0.35s var(--ease-smooth),
-    border-color 0.35s var(--ease-smooth);
-}
+  /*
+   * Reduced motion: stop entrance/background animations and movement,
+   * but keep short colour/border/shadow fades so hover feedback stays visible.
+   */
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
 
-.card-lift .card-media {
-  transition: transform 0.5s var(--ease-smooth);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .card-lift:hover {
-    transform: translateY(-4px);
-    border-color: rgb(56 189 248 / 0.45);
-    box-shadow: var(--shadow-glow);
-  }
-
-  .card-lift:hover .card-media {
-    transform: scale(1.06);
-  }
-}
-
-.card-lift:focus-visible,
-.card-lift:focus-within {
-  border-color: rgb(56 189 248 / 0.45);
-}
-
-/* Touch feedback: a gentle press instead of hover */
-@media (hover: none) {
-  .card-lift:active {
-    transform: scale(0.99);
-  }
-}
-
-/* Respect reduced-motion: keep colour/shadow feedback, drop movement */
-@media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
-
-  *,
-  *::before,
-  *::after {
-    transition-duration: 0.01ms !important;
-  }
-
-  *:not(.animate-spin) {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-  }
-
-  .card-lift:hover,
-  .card-lift:active,
-  .card-lift:hover .card-media {
-    transform: none !important;
+    *:not(.animate-spin),
+    *:not(.animate-spin)::before,
+    *:not(.animate-spin)::after {
+      animation: none !important;
+    }
   }
 }

@@ -1,12 +1,12 @@
 import { useState } from 'react'
 import { Link, Navigate } from 'react-router-dom'
-import AuthLayout from '../../components/auth/AuthLayout.jsx'
+import { AuthHeader } from '../../components/auth/AuthLayout.jsx'
 import FormField from '../../components/ui/FormField.jsx'
 import Button from '../../components/ui/Button.jsx'
 import Alert from '../../components/ui/Alert.jsx'
 import Spinner from '../../components/ui/Spinner.jsx'
 import { useAuth } from '../../context/AuthContext.jsx'
-import { getAuthErrorMessage } from '../../utils/authErrors.js'
+import { getAuthErrorMessage, getErrorCode } from '../../utils/authErrors.js'
 
 const EMPTY = { name: '', email: '', password: '', confirm: '' }
 
@@ -24,8 +24,8 @@ export default function Signup() {
   const { user, profile, signup, isConfigured } = useAuth()
   const [form, setForm] = useState(EMPTY)
   const [fieldErrors, setFieldErrors] = useState({})
-  const [error, setError] = useState('')
-  const [submitting, setSubmitting] = useState(false)
+  const [error, setError] = useState(null) // { message, code }
+  const [status, setStatus] = useState('idle') // idle | submitting | success
 
   // Wait for the profile so we never land on a dashboard before it exists.
   if (user && profile) return <Navigate to="/dashboard" replace />
@@ -37,37 +37,36 @@ export default function Signup() {
 
   const handleSubmit = async (e) => {
     e.preventDefault()
-    setError('')
+    setError(null)
     const errors = validate(form)
     setFieldErrors(errors)
     if (Object.keys(errors).length) return
 
-    setSubmitting(true)
+    setStatus('submitting')
     try {
       await signup({ name: form.name.trim(), email: form.email, password: form.password })
+      setStatus('success') // redirect happens once the profile is available
     } catch (err) {
-      setError(getAuthErrorMessage(err))
-      setSubmitting(false)
+      console.error('[NCBite] Signup failed:', err.code, err.message)
+      setError({ message: getAuthErrorMessage(err), code: getErrorCode(err) })
+      setStatus('idle')
     }
   }
 
-  const disabled = !isConfigured || submitting
+  const busy = status !== 'idle'
+  const disabled = !isConfigured || busy
 
   return (
-    <AuthLayout
-      title="Create your account"
-      subtitle="Join NCBite as a student and start ordering in minutes."
-      footer={
-        <>
-          Already have an account?{' '}
-          <Link to="/login" className="font-semibold text-brand-400 transition-colors duration-300 hover:text-brand-300">
-            Log in
-          </Link>
-        </>
-      }
-    >
+    <>
+      <AuthHeader title="Create your account" subtitle="Join NCBite as a student and start ordering in minutes." />
+
       <form onSubmit={handleSubmit} noValidate className="space-y-5">
-        {error && <Alert>{error}</Alert>}
+        {error && (
+          <Alert key={error.message} code={error.code}>
+            {error.message}
+          </Alert>
+        )}
+        {status === 'success' && <Alert tone="success">Account created! Setting up your dashboard…</Alert>}
         <FormField
           label="Full name"
           id="name"
@@ -114,9 +113,9 @@ export default function Signup() {
           />
         </div>
         <Button type="submit" size="lg" className="w-full" disabled={disabled}>
-          {submitting ? (
+          {busy ? (
             <>
-              <Spinner /> Creating account…
+              <Spinner /> {status === 'success' ? 'Redirecting…' : 'Creating account…'}
             </>
           ) : (
             'Create student account'
@@ -126,6 +125,13 @@ export default function Signup() {
           Cafe owner accounts are set up by the NCBite admin.
         </p>
       </form>
-    </AuthLayout>
+
+      <p className="mt-8 text-center text-sm text-slate-400">
+        Already have an account?{' '}
+        <Link to="/login" replace className="font-semibold text-brand-400 transition-colors duration-300 hover:text-brand-300">
+          Log in
+        </Link>
+      </p>
+    </>
   )
 }
